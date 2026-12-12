@@ -87,15 +87,28 @@ async function infer(photo) {
       const output = await decoder.run({ triplane, points: new ort.Tensor("float32", values, [plane, 3]) });
       density.set(output.density.data, start);
     }
+    const surface = isosurface.marchingCubes([resolution, resolution, resolution], (x, y, z) => {
+      if (x === 0 || y === 0 || z === 0 || x === resolution - 1 || y === resolution - 1 || z === resolution - 1) return 25;
+      return 25 - density[x + y * resolution + z * plane];
+    }, [[0, 0, 0], [resolution, resolution, resolution]]);
+    if (!surface.cells.length) throw new Error("No surface was found. Try a clearer photo of a single object.");
+
+    status.textContent = "Reconstructing the surface colours…";
+    const colors = new Float32Array(surface.positions.length * 3);
+    for (let start = 0; start < surface.positions.length; start += plane) {
+      const vertices = surface.positions.slice(start, start + plane);
+      const values = Float32Array.from(vertices.flat(), value => value * step - .87);
+      const { color } = await decoder.run({
+        triplane,
+        points: new ort.Tensor("float32", values, [vertices.length, 3])
+      });
+      if (color?.data.length !== values.length) throw new Error("Unexpected surface colour output.");
+      colors.set(color.data, start * 3);
+    }
+    return { ...surface, colors };
   } finally {
     await decoder.release();
   }
-  const surface = isosurface.marchingCubes([resolution, resolution, resolution], (x, y, z) => {
-    if (x === 0 || y === 0 || z === 0 || x === resolution - 1 || y === resolution - 1 || z === resolution - 1) return 25;
-    return 25 - density[x + y * resolution + z * plane];
-  });
-  if (!surface.cells.length) throw new Error("No surface was found. Try a clearer photo of a single object.");
-  return surface;
 }
 
 async function showPreview(surface) {
@@ -106,6 +119,13 @@ async function showPreview(surface) {
   const target = byId("meshPreview");
   const geometry = new three.BufferGeometry();
   geometry.setAttribute("position", new three.Float32BufferAttribute(surface.positions.flat(), 3));
+  const color = new three.Color();
+  const linearColors = new Float32Array(surface.colors.length);
+  for (let i = 0; i < surface.colors.length; i += 3) {
+    color.setRGB(surface.colors[i], surface.colors[i + 1], surface.colors[i + 2], three.SRGBColorSpace);
+    color.toArray(linearColors, i);
+  }
+  geometry.setAttribute("color", new three.BufferAttribute(linearColors, 3));
   geometry.setIndex(surface.cells.flat());
   geometry.center();
   geometry.computeVertexNormals();
@@ -114,7 +134,7 @@ async function showPreview(surface) {
   const scene = new three.Scene();
   const view = new three.PerspectiveCamera(42, 1, .1, 2000);
   view.position.set(85, 70, 120);
-  const material = new three.MeshNormalMaterial({ side: three.DoubleSide });
+  const material = new three.MeshBasicMaterial({ side: three.DoubleSide, vertexColors: true });
   scene.add(new three.Mesh(geometry, material));
   target.replaceChildren(viewer.domElement);
   const controls = new OrbitControls(view, viewer.domElement);
@@ -157,7 +177,7 @@ button.addEventListener("click", async () => {
       ? `Mesh check: ${checks.openEdges} open edges, ${checks.nonManifoldEdges} non-manifold edges, ${checks.degenerate} collapsed triangles. Inspect or repair in your slicer.`
       : "Mesh check: no open edges, non-manifold edges or collapsed triangles detected.";
     result.hidden = false;
-    status.textContent = "Model ready. Set a size before saving your STL.";
+    status.textContent = "Colour preview ready. Set a size before saving the geometry as STL.";
     try {
       stopPreview = await showPreview(mesh);
     } catch {
