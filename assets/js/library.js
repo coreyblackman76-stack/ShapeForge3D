@@ -9,6 +9,10 @@
   let currentRequest;
   let continuation;
   let query = "";
+  const featured = [
+    { filename: "Zahnrad 20230523 001.stl", title: "Simple gear wheel", keywords: "engineering gear workshop" },
+    { filename: "3D Gears Nevit.stl", title: "Three gears", keywords: "engineering gear workshop" }
+  ];
 
   function link(label, url, style) {
     const element = document.createElement("a");
@@ -25,6 +29,19 @@
       link("MakerWorld", term ? `https://makerworld.com/en/search/models?keyword=${q}` : "https://makerworld.com/en", "action-chip"),
       link("Thingiverse", term ? `https://www.thingiverse.com/search?q=${q}&type=things` : "https://www.thingiverse.com", "action-chip")
     );
+  }
+
+  function showFeatured(term) {
+    const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const item of featured) {
+      if (!words.every(word => item.keywords.includes(word))) continue;
+      const filename = encodeURIComponent(item.filename.replaceAll(" ", "_"));
+      results.append(modelCard({ title: item.title }, {
+        url: `https://commons.wikimedia.org/wiki/Special:FilePath/${filename}`,
+        descriptionurl: `https://commons.wikimedia.org/wiki/File:${filename}`,
+        extmetadata: { LicenseShortName: { value: "CC0 1.0" } }
+      }));
+    }
   }
 
   function modelCard(page, info) {
@@ -63,11 +80,17 @@
       continuation = undefined;
       results.replaceChildren();
       updateSources(query);
+      showFeatured(query);
     }
-    status.textContent = "Loading STL files from Wikimedia Commons…";
+    status.textContent = "Searching Wikimedia Commons…";
+    let timedOut = false;
+    const deadline = setTimeout(() => {
+      timedOut = true;
+      request.abort();
+    }, 4500);
     const params = new URLSearchParams({
       action: "query", format: "json", formatversion: "2", origin: "*",
-      generator: "search", gsrnamespace: "6", gsrlimit: "18",
+      generator: "search", gsrnamespace: "6", gsrlimit: "12",
       gsrsearch: [query, "filetype:3d"].filter(Boolean).join(" "),
       prop: "imageinfo", iiprop: "url|extmetadata",
       iiurlwidth: "320", iiextmetadatafilter: "LicenseShortName",
@@ -80,7 +103,8 @@
       const data = await response.json();
       if (data.error) throw new Error(data.error.info);
       if (request.signal.aborted) return;
-      for (const page of data.query?.pages ?? []) {
+      if (!append && data.query?.pages?.length) results.replaceChildren();
+      for (const page of (data.query?.pages ?? []).sort((a, b) => a.index - b.index)) {
         const info = page.imageinfo?.[0];
         if (!/\.stl$/i.test(page.title) || !info?.url || !info.descriptionurl) continue;
         results.append(modelCard(page, info));
@@ -91,9 +115,13 @@
         ? `${results.childElementCount} STL files shown from Wikimedia Commons.`
         : "No Commons matches. Try a shorter search or use the model-site links above.";
     } catch {
-      if (request.signal.aborted) return;
-      status.textContent = "Commons is unavailable. You can still search the model sites above.";
+      if (currentRequest !== request) return;
+      status.textContent = timedOut
+        ? "Commons is taking longer than expected. Use the available files or search the model sites above."
+        : "Commons is unavailable. Use the available files or search the model sites above.";
       more.hidden = !continuation;
+    } finally {
+      clearTimeout(deadline);
     }
   }
 
