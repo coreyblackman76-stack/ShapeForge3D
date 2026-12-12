@@ -72,7 +72,8 @@
       <h2>Turn photos or video into a 3D project</h2>
       <p>Capture the object from every side. The real 3D reconstruction service will connect here in a later backend sprint.</p>
       <div class="scan-options">
-        <label class="scan-card"><span>📷</span><b>Upload photos</b><small>Choose multiple clear images</small><input id="photoScanInput" type="file" accept="image/*" multiple hidden></label>
+        <label class="scan-card"><span>📷</span><b>Take photo</b><small>Use the rear camera</small><input id="photoScanCamera" type="file" accept="image/*" capture="environment" hidden></label>
+        <label class="scan-card"><span>🖼️</span><b>Choose photos</b><small>Select images from your gallery or files</small><input id="photoScanInput" type="file" accept="image/*" multiple hidden></label>
         <label class="scan-card"><span>🎥</span><b>Upload video</b><small>Slowly move around the object</small><input id="videoScanInput" type="file" accept="video/*" hidden></label>
       </div>
       <div class="capture-status" id="captureStatus">No files selected.</div>
