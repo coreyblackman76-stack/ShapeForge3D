@@ -68,15 +68,25 @@
 <section class="workspace-grid scan-workspace">
   <article class="workspace-main">
     <div class="panel">
-      <h2>Start with a photo or video</h2>
-      <p>Capture or choose a file to prepare your scan. 3D reconstruction is still in development.</p>
+      <h2>Turn a photo into a 3D model</h2>
+      <p>Take or choose one clear photo against a plain background. The first run downloads about 840 MB of model files.</p>
       <div class="scan-options">
         <label class="scan-card"><span class="scan-icon"><svg class="icon" aria-hidden="true"><use href="#i-photo"></use></svg></span><b>Take photo</b><small>Use the rear camera</small><input id="photoScanCamera" type="file" accept="image/*" capture="environment" class="scan-input"></label>
-        <label class="scan-card"><span class="scan-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></span><b>Choose photos</b><small>Select images from your gallery or files</small><input id="photoScanInput" type="file" accept="image/*" multiple class="scan-input"></label>
-        <label class="scan-card"><span class="scan-icon"><svg class="icon" aria-hidden="true"><use href="#i-video"></use></svg></span><b>Upload video</b><small>Slowly move around the object</small><input id="videoScanInput" type="file" accept="video/*" class="scan-input"></label>
+        <label class="scan-card"><span class="scan-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></span><b>Choose photos</b><small>Browse Photos, Files or connected providers</small><input id="photoScanInput" type="file" accept="image/*" multiple class="scan-input"></label>
+        <label class="scan-card"><span class="scan-icon"><svg class="icon" aria-hidden="true"><use href="#i-video"></use></svg></span><b>Upload video</b><small>Video reconstruction is in development</small><input id="videoScanInput" type="file" accept="video/*" class="scan-input"></label>
       </div>
       <div class="capture-status" id="captureStatus" role="status">No files selected.</div>
-      <button class="primary wide" id="prepareScan">Prepare Scan Project</button>
+      <button class="primary wide" id="generateMesh" type="button">Generate 3D Model</button>
+      <p id="meshStatus" role="status"></p>
+      <div id="meshResult" hidden>
+        <p id="meshCheck" role="status"></p>
+        <div id="meshPreview" class="preview-object" aria-label="Interactive 3D model preview"></div>
+        <label class="field">Longest side (mm)<input id="meshSize" type="number" min="1" max="1000" value="80" required></label>
+        <div class="quick-actions">
+          <button class="primary" id="downloadMesh" type="button">Download STL</button>
+          <button class="secondary" id="shareMesh" type="button" hidden>Share STL</button>
+        </div>
+      </div>
     </div>
   </article>
   <aside class="workspace-side">
@@ -85,7 +95,7 @@
       <ol class="guide-list">
         <li>Use bright, even lighting.</li>
         <li>Keep the whole object in frame.</li>
-        <li>Capture every side and the top.</li>
+        <li>Use a clear view of the whole object.</li>
         <li>Avoid shiny or transparent surfaces.</li>
       </ol>
     </div>
@@ -96,5 +106,6 @@
   </div>
   <div class="toast" id="toast"></div>
   <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/mesh.mjs" type="module"></script>
 </body>
 </html>
