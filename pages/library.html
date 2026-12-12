@@ -66,14 +66,26 @@
       </section>
       
 <section class="section-block flush">
-  <div class="toolbar">
-    <div class="filter-group"><button class="filter active">All</button><button class="filter">Free</button><button class="filter">Workshop</button><button class="filter">Home</button><button class="filter">Automotive</button></div>
+  <div class="panel">
+    <h2>Find free 3D models</h2>
+    <form id="modelSearch" class="quick-actions" role="search">
+      <label class="field">Search models <input name="model" type="search" placeholder="Try gears, clips or phone stands"></label>
+      <button class="primary" type="submit">Search</button>
+    </form>
+    <div class="filter-group" aria-label="Popular searches">
+      <button class="filter" type="button" data-model-query="gear">Engineering</button>
+      <button class="filter" type="button" data-model-query="appliance knob">Home appliances</button>
+      <button class="filter" type="button" data-model-query="phone stand">Gadgets</button>
+      <button class="filter" type="button" data-model-query="automotive trim clip">Car parts</button>
+      <button class="filter" type="button" data-model-query="tool holder">Workshop</button>
+    </div>
+    <div id="modelSources" class="quick-actions" aria-label="Search model sites"></div>
   </div>
-  <div class="card-grid four">
-    <article class="model-card"><div class="model-art">🔧</div><span class="pill green">FREE</span><h3>Tool Wall Hook</h3><p>ShapeForge Original</p><button class="secondary use-model">Use this design</button></article>
-    <article class="model-card"><div class="model-art">📱</div><span class="pill green">FREE</span><h3>Phone Stand</h3><p>Beginner friendly</p><button class="secondary use-model">Use this design</button></article>
-    <article class="model-card"><div class="model-art">⚙</div><span class="pill">PRO</span><h3>Mechanical Gear Set</h3><p>Commercial licence</p><button class="secondary use-model">Preview</button></article>
-    <article class="model-card"><div class="model-art">🏍</div><span class="pill gold">FEATURED</span><h3>Helmet Wall Mount</h3><p>Workshop collection</p><button class="secondary use-model">Use this design</button></article>
+  <div class="section-block">
+    <h2>Openly licensed STL files</h2>
+    <p id="modelStatus" role="status"></p>
+    <div id="modelResults" class="card-grid three"></div>
+    <button id="moreModels" class="secondary" type="button" hidden>Load more</button>
   </div>
 </section>
 
@@ -81,5 +93,6 @@
   </div>
   <div class="toast" id="toast"></div>
   <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/library.js" defer></script>
 </body>
 </html>
