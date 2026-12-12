@@ -72,7 +72,7 @@
       <h2>Get a simple print estimate</h2>
       <label class="field">Project<select id="printProject"><option>Fishing Rod Holder</option><option>Workshop Battery Rack</option><option>Replacement Control Knob</option></select></label>
       <div class="form-grid">
-        <label class="field">Material<select id="material"><option value="1">PLA</option><option value="1.2">PETG</option><option value="1.6">ABS</option><option value="2">Nylon</option></select></label>
+        <label class="field">Filament for estimate<select id="material"><option value="1">PLA</option><option value="1.2">PETG</option><option value="1.6">ABS</option><option value="2">Nylon</option></select></label>
         <label class="field">Quality<select id="quality"><option value="1">Standard</option><option value="1.3">Fine</option><option value="1.8">Ultra fine</option></select></label>
         <label class="field">Quantity<input id="quantity" type="number" min="1" value="1"></label>
         <label class="field">Colour<select><option>Black</option><option>White</option><option>Green</option><option>Custom</option></select></label>
@@ -81,6 +81,21 @@
     </div>
   </article>
   <aside class="workspace-side">
+    <div class="panel">
+      <h2>Choose printer and filament in your slicer</h2>
+      <p>Import the STL, then select your exact printer, nozzle size and filament profile. The STL contains the model geometry.</p>
+      <details>
+        <summary>Common filament choices</summary>
+        <ul class="guide-list">
+          <li><strong>PLA:</strong> prototypes and display prints.</li>
+          <li><strong>PETG:</strong> general-purpose functional prints.</li>
+          <li><strong>TPU:</strong> flexible prints. Check your printer's feed path.</li>
+          <li><strong>ABS or ASA:</strong> heat-resistant prints on compatible setups.</li>
+          <li><strong>Nylon or filled filament:</strong> check drying and nozzle requirements for the specific spool.</li>
+        </ul>
+        <a class="action-chip" href="https://help.prusa3d.com/filament-material-guide">Filament material guide</a>
+      </details>
+    </div>
     <div class="quote-card">
       <p class="eyebrow">ESTIMATE</p>
       <h2 id="quoteValue">A$24.00</h2>
