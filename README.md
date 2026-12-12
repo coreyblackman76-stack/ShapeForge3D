@@ -1,4 +1,4 @@
-# ShapeForge³ V5 — Premium Icon Upgrade
+# 3D Genius
 
 GitHub-ready update with a cohesive professional SVG icon system.
 
