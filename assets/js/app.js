@@ -37,7 +37,7 @@
       $("#forgePrompt").value = saved;
       localStorage.removeItem("sf_pending_prompt");
     }
-    const inputs = ["#imageInput","#videoInput","#modelInput"];
+    const inputs = ["#imageInput", "#imageCameraInput", "#videoInput", "#modelInput"];
     inputs.forEach(id => $(id)?.addEventListener("change", e => {
       if (e.target.files?.[0]) toast(`${e.target.files[0].name} added to this project.`);
     }));
@@ -71,15 +71,23 @@
   }
 
   if (page === "scan") {
+    const cameraInput = $("#photoScanCamera");
+    const capturedPhotos = [];
+    const photoCount = () => capturedPhotos.length + ($("#photoScanInput")?.files?.length || 0);
     const update = () => {
-      const photos = $("#photoScanInput")?.files?.length || 0;
+      const photos = photoCount();
       const video = $("#videoScanInput")?.files?.[0];
       $("#captureStatus").textContent = photos ? `${photos} photo${photos>1?"s":""} selected.` : video ? `Video selected: ${video.name}` : "No files selected.";
     };
+    cameraInput?.addEventListener("change", () => {
+      capturedPhotos.push(...cameraInput.files);
+      cameraInput.value = "";
+      update();
+    });
     $("#photoScanInput")?.addEventListener("change", update);
     $("#videoScanInput")?.addEventListener("change", update);
     $("#prepareScan")?.addEventListener("click", () => {
-      const photos = $("#photoScanInput")?.files?.length || 0;
+      const photos = photoCount();
       const video = $("#videoScanInput")?.files?.[0];
       if (!photos && !video) return toast("Choose photos or a video first.");
       toast("Scan project prepared. 3D reconstruction requires a photogrammetry backend.");
