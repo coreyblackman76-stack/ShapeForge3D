@@ -65,18 +65,17 @@
         <span class="status-dot">● Live workspace</span>
       </section>
       
-<section class="workspace-grid">
+<section class="workspace-grid scan-workspace">
   <article class="workspace-main">
     <div class="panel">
-      <span class="pill green">FREE DURING EARLY ACCESS</span>
-      <h2>Turn photos or video into a 3D project</h2>
-      <p>Capture the object from every side. The real 3D reconstruction service will connect here in a later backend sprint.</p>
+      <h2>Start with a photo or video</h2>
+      <p>Capture or choose a file to prepare your scan. 3D reconstruction is still in development.</p>
       <div class="scan-options">
-        <label class="scan-card"><span>📷</span><b>Take photo</b><small>Use the rear camera</small><input id="photoScanCamera" type="file" accept="image/*" capture="environment" hidden></label>
-        <label class="scan-card"><span>🖼️</span><b>Choose photos</b><small>Select images from your gallery or files</small><input id="photoScanInput" type="file" accept="image/*" multiple hidden></label>
-        <label class="scan-card"><span>🎥</span><b>Upload video</b><small>Slowly move around the object</small><input id="videoScanInput" type="file" accept="video/*" hidden></label>
+        <label class="scan-card"><span class="scan-icon"><svg class="icon" aria-hidden="true"><use href="#i-photo"></use></svg></span><b>Take photo</b><small>Use the rear camera</small><input id="photoScanCamera" type="file" accept="image/*" capture="environment" class="scan-input"></label>
+        <label class="scan-card"><span class="scan-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></span><b>Choose photos</b><small>Select images from your gallery or files</small><input id="photoScanInput" type="file" accept="image/*" multiple class="scan-input"></label>
+        <label class="scan-card"><span class="scan-icon"><svg class="icon" aria-hidden="true"><use href="#i-video"></use></svg></span><b>Upload video</b><small>Slowly move around the object</small><input id="videoScanInput" type="file" accept="video/*" class="scan-input"></label>
       </div>
-      <div class="capture-status" id="captureStatus">No files selected.</div>
+      <div class="capture-status" id="captureStatus" role="status">No files selected.</div>
       <button class="primary wide" id="prepareScan">Prepare Scan Project</button>
     </div>
   </article>
