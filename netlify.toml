@@ -2,6 +2,43 @@
   publish = "."
 
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  from = "/forge.html"
+  to = "/pages/forge.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/projects.html"
+  to = "/pages/projects.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/scan.html"
+  to = "/pages/scan.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/library.html"
+  to = "/pages/library.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/print-centre.html"
+  to = "/pages/print-centre.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dashboard.html"
+  to = "/pages/dashboard.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/settings.html"
+  to = "/pages/settings.html"
+  status = 301
+  force = true

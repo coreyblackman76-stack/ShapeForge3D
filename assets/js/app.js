@@ -20,8 +20,14 @@
     }
   });
 
-  $("#globalSearch")?.addEventListener("keydown", e => {
-    if (e.key === "Enter") toast(`Search prepared for “${e.target.value || "all content"}”. Search backend connects later.`);
+  $('[aria-label="User profile"]')?.addEventListener("click", () => {
+    location.href = "/pages/settings.html";
+  });
+  $('[aria-label="Notifications"]')?.addEventListener("click", () => toast("No notifications."));
+  $("#globalSearch")?.addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+    const query = new URLSearchParams({q: event.target.value.trim()});
+    location.href = `/pages/library.html?${query}`;
   });
 
   document.querySelector('[data-action="forge-prompt"]')?.addEventListener("click", () => {
@@ -107,6 +113,27 @@
     $("#requestQuote")?.addEventListener("click", () => toast("Final quote requests need an order backend and print partner connection."));
   }
 
-  document.querySelector('[data-action="save-settings"]')?.addEventListener("click", () => toast("Settings saved in this browser."));
-  $("#reduceMotion")?.addEventListener("change", e => document.documentElement.style.scrollBehavior = e.target.checked ? "auto" : "smooth");
+  const saveSettings = $('[data-action="save-settings"]');
+  if (saveSettings) {
+    const motion = $("#reduceMotion");
+    const printer = $("select");
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem("sf_settings") || "{}") || {};
+    } catch {
+      // Use the default preferences if the browser has an invalid saved value.
+    }
+    motion.checked = saved.reduceMotion === true;
+    if ([...printer.options].some(option => option.value === saved.printer)) {
+      printer.value = saved.printer;
+    }
+    saveSettings.addEventListener("click", () => {
+      try {
+        localStorage.setItem("sf_settings", JSON.stringify({reduceMotion: motion.checked, printer: printer.value}));
+        toast("Settings saved on this device.");
+      } catch {
+        toast("This browser could not save your settings.");
+      }
+    });
+  }
 })();
